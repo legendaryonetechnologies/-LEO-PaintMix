@@ -1,0 +1,22 @@
+{
+  "name": "LEO PaintMix — Legendary One",
+  "short_name": "LEO PaintMix",
+  "description": "Standalone paint dealer catalogue, colour reference records, tint-job desk, contractor credit and inventory demo.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#f8fafc",
+  "theme_color": "#3730a3",
+  "icons": [
+    {
+      "src": "/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/logo.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    }
+  ]
+}
