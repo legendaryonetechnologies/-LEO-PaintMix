@@ -210,8 +210,8 @@ export function Modal({
   const maxW = { sm: 'max-w-md', md: 'max-w-lg', lg: 'max-w-2xl', xl: 'max-w-4xl' }[size];
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/50 backdrop-blur-[1px] no-print" role="dialog" aria-modal="true" aria-label={title}>
-      <div className="absolute inset-0" onClick={onClose} />
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/50 backdrop-blur-[1px] no-print overscroll-contain" role="dialog" aria-modal="true" aria-label={title}>
+      <div className="absolute inset-0 touch-none" onClick={onClose} />
       <div className={cn('relative w-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl shadow-elevated flex flex-col max-h-[90vh]', maxW)}>
         <div className="flex items-start justify-between gap-4 px-5 py-4 border-b border-slate-200 dark:border-slate-800">
           <div>
@@ -222,7 +222,7 @@ export function Modal({
             <X className="w-4 h-4" />
           </button>
         </div>
-        <div className="px-5 py-4 overflow-y-auto flex-1">{children}</div>
+        <div className="px-5 py-4 overflow-y-auto overscroll-contain flex-1">{children}</div>
         {footer && (
           <div className="px-5 py-3.5 border-t border-slate-200 dark:border-slate-800 flex items-center justify-end gap-2 bg-slate-50/70 dark:bg-slate-900/50 rounded-b-2xl">
             {footer}
@@ -259,8 +259,8 @@ export function SlideOver({
 
   if (!open) return null;
   return (
-    <div className="fixed inset-0 z-50 flex justify-end bg-slate-950/40 no-print" role="dialog" aria-modal="true" aria-label={title}>
-      <div className="absolute inset-0" onClick={onClose} />
+    <div className="fixed inset-0 z-50 flex justify-end bg-slate-950/40 no-print overscroll-contain" role="dialog" aria-modal="true" aria-label={title}>
+      <div className="absolute inset-0 touch-none" onClick={onClose} />
       <div className="relative w-full max-w-xl bg-white dark:bg-slate-900 border-l border-slate-200 dark:border-slate-800 shadow-elevated flex flex-col h-full">
         <div className="flex items-start justify-between gap-4 px-5 py-4 border-b border-slate-200 dark:border-slate-800">
           <div className="min-w-0">
@@ -271,7 +271,7 @@ export function SlideOver({
             <X className="w-4 h-4" />
           </button>
         </div>
-        <div className="px-5 py-4 overflow-y-auto flex-1 space-y-4">{children}</div>
+        <div className="px-5 py-4 overflow-y-auto overscroll-contain flex-1 space-y-4">{children}</div>
         {footer && (
           <div className="px-5 py-3.5 border-t border-slate-200 dark:border-slate-800 flex items-center justify-end gap-2 bg-slate-50 dark:bg-slate-900">
             {footer}

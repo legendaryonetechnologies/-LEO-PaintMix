@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { NavLink, useLocation, useNavigate } from 'react-router-dom';
 import {
   BarChart3,
@@ -79,6 +79,28 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   const [searchOpen, setSearchOpen] = useState(false);
   const location = useLocation();
   const navigate = useNavigate();
+  const mainScrollRef = useRef<HTMLDivElement>(null);
+
+  // Close mobile drawer and reset main scroll on route change
+  useEffect(() => {
+    setMobileOpen(false);
+    mainScrollRef.current?.scrollTo({ top: 0 });
+  }, [location.pathname]);
+
+  // Lock background scroll and allow Escape to close mobile drawer
+  useEffect(() => {
+    if (!mobileOpen) return;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setMobileOpen(false);
+    };
+    window.addEventListener('keydown', onKey);
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      window.removeEventListener('keydown', onKey);
+    };
+  }, [mobileOpen]);
 
   const role = db.settings.activeRole;
   const activeBranchId = db.settings.activeBranchId;
@@ -165,7 +187,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         <div className="bg-swatch-plum" />
       </div>
 
-      <nav className="flex-1 overflow-y-auto px-2.5 py-3 space-y-4 scrollbar-thin" aria-label="Main navigation">
+      <nav className="flex-1 overflow-y-auto overscroll-contain px-2.5 py-3 space-y-4 scrollbar-thin" aria-label="Main navigation">
         {NAV_GROUPS.map((group) => {
           const allowedItems = group.items.filter((item) => canAccess(role, item.key, 'view'));
           if (allowedItems.length === 0) return null;
@@ -234,10 +256,10 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   );
 
   return (
-    <div className="min-h-screen flex bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100">
+    <div className="h-screen overflow-hidden print:h-auto print:overflow-visible flex bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100">
       {/* Desktop sidebar */}
       <aside
-        className={`hidden lg:flex flex-col shrink-0 bg-white dark:bg-slate-900 border-r border-slate-200 dark:border-slate-800 transition-all duration-200 no-print ${
+        className={`hidden lg:flex flex-col shrink-0 h-full overflow-hidden bg-white dark:bg-slate-900 border-r border-slate-200 dark:border-slate-800 transition-all duration-200 no-print ${
           collapsed ? 'w-16' : 'w-60'
         }`}
       >
@@ -246,18 +268,18 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
       {/* Mobile sidebar drawer */}
       {mobileOpen && (
-        <div className="fixed inset-0 z-50 flex lg:hidden no-print">
-          <div className="fixed inset-0 bg-slate-950/50" onClick={() => setMobileOpen(false)} />
-          <aside className="relative w-64 max-w-[85vw] bg-white dark:bg-slate-900 border-r border-slate-200 dark:border-slate-800 h-full shadow-elevated">
+        <div className="fixed inset-0 z-50 flex lg:hidden no-print overscroll-contain" role="dialog" aria-modal="true" aria-label="Navigation menu">
+          <div className="fixed inset-0 bg-slate-950/50 touch-none" onClick={() => setMobileOpen(false)} />
+          <aside className="relative w-64 max-w-[85vw] bg-white dark:bg-slate-900 border-r border-slate-200 dark:border-slate-800 h-full overflow-hidden shadow-elevated overscroll-contain">
             {renderNav(() => setMobileOpen(false))}
           </aside>
         </div>
       )}
 
       {/* Main area */}
-      <div className="flex-1 flex flex-col min-w-0">
+      <div className="flex-1 flex flex-col min-w-0 h-full overflow-hidden print:h-auto print:overflow-visible">
         {/* Top bar */}
-        <header className="sticky top-0 z-30 h-14 bg-white/95 dark:bg-slate-900/95 backdrop-blur border-b border-slate-200 dark:border-slate-800 px-3 sm:px-5 flex items-center justify-between gap-2 no-print">
+        <header className="shrink-0 z-30 h-14 bg-white/95 dark:bg-slate-900/95 backdrop-blur border-b border-slate-200 dark:border-slate-800 px-3 sm:px-5 flex items-center justify-between gap-2 no-print">
           <div className="flex items-center gap-2.5 min-w-0">
             <button
               onClick={() => setMobileOpen(true)}
@@ -416,20 +438,23 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           </div>
         </header>
 
-        {/* Main page content */}
-        <main className="flex-1 p-4 sm:p-5 lg:p-6 max-w-[1440px] w-full mx-auto">
-          {children}
-        </main>
+        {/* Independent scroll container for active module content */}
+        <div ref={mainScrollRef} className="flex-1 overflow-y-auto overscroll-contain print:overflow-visible flex flex-col">
+          {/* Main page content */}
+          <main className="flex-1 p-4 sm:p-5 lg:p-6 max-w-[1440px] w-full mx-auto">
+            {children}
+          </main>
 
-        {/* Subtle footer */}
-        <footer className="px-5 py-3 border-t border-slate-200 dark:border-slate-800 text-[11px] text-slate-500 dark:text-slate-400 flex flex-wrap items-center justify-between gap-2 no-print">
-          <span>
-            {db.settings.productName} · Active Demo Role: <strong className="text-slate-700 dark:text-slate-300">{getRoleLabel(role)}</strong> (offline browser persistence — not production security)
-          </span>
-          <span>
-            Powered by <strong className="text-brand-700 dark:text-brand-400">Legendary One</strong> — {db.settings.tagline}
-          </span>
-        </footer>
+          {/* Subtle footer */}
+          <footer className="px-5 py-3 border-t border-slate-200 dark:border-slate-800 text-[11px] text-slate-500 dark:text-slate-400 flex flex-wrap items-center justify-between gap-2 no-print">
+            <span>
+              {db.settings.productName} · Active Demo Role: <strong className="text-slate-700 dark:text-slate-300">{getRoleLabel(role)}</strong> (offline browser persistence — not production security)
+            </span>
+            <span>
+              Powered by <strong className="text-brand-700 dark:text-brand-400">Legendary One</strong> — {db.settings.tagline}
+            </span>
+          </footer>
+        </div>
       </div>
 
       <ToastContainer />
